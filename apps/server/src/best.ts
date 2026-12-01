@@ -74,11 +74,22 @@ function ground(from: string, to: string): { gbp: number; minutes: number; mode:
   return t ? { gbp: Math.round(convert(t.cost, t.currency, "GBP")), minutes: t.minutes, mode: t.mode } : null;
 }
 
+/**
+ * Whether a cache key holds prices for one passenger. A search for a group stores its total for
+ * everyone (the key's passengers part, e.g. "|7.0.0|"), which would otherwise read as one very
+ * dear fare. Keys without a passengers part count as one passenger.
+ */
+export function isSinglePassengerKey(key: string): boolean {
+  const m = /\|(\d+)\.(\d+)\.(\d+)\|/.exec(key);
+  return !m || (m[1] === "1" && m[2] === "0" && m[3] === "0");
+}
+
 function loadFares(maxAgeHours: number): Fare[] {
-  const rows = db.prepare("SELECT fetched_at, fares FROM fare_cache WHERE fetched_at > ?").all(Date.now() - maxAgeHours * 3600_000) as {
+  const rows = (db.prepare("SELECT key, fetched_at, fares FROM fare_cache WHERE fetched_at > ?").all(Date.now() - maxAgeHours * 3600_000) as {
+    key: string;
     fetched_at: number;
     fares: string;
-  }[];
+  }[]).filter((r) => isSinglePassengerKey(r.key));
   const latest = new Map<string, { f: Fare; at: number }>();
   for (const r of rows) {
     for (const f of JSON.parse(r.fares) as Fare[]) {

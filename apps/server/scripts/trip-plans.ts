@@ -8,7 +8,7 @@
  */
 import { AIRPORTS, airport, type Fare } from "@flightbuzz/core";
 import { db, kvGet, kvSet } from "../src/db.ts";
-import { DEFAULT_BEST, findBest } from "../src/best.ts";
+import { DEFAULT_BEST, findBest, isSinglePassengerKey } from "../src/best.ts";
 
 const HOTEL = 20;
 const MAX_AGE_H = 96;
@@ -20,7 +20,8 @@ const fmtH = (h: number) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60))
 
 type Row = { f: Fare; at: number };
 const rows: Row[] = [];
-for (const r of db.prepare("SELECT fetched_at, fares FROM fare_cache WHERE fetched_at > ?").all(Date.now() - MAX_AGE_H * 3600e3) as { fetched_at: number; fares: string }[]) {
+for (const r of db.prepare("SELECT key, fetched_at, fares FROM fare_cache WHERE fetched_at > ?").all(Date.now() - MAX_AGE_H * 3600e3) as { key: string; fetched_at: number; fares: string }[]) {
+  if (!isSinglePassengerKey(r.key)) continue; // group searches hold the total for everyone
   for (const f of JSON.parse(r.fares) as Fare[]) rows.push({ f, at: r.fetched_at });
 }
 const latest = (pred: (f: Fare) => boolean) => rows.filter((x) => pred(x.f)).sort((a, b) => b.at - a.at)[0];

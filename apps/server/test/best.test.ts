@@ -46,3 +46,14 @@ describe("findBest", () => {
     expect(best[0].costs.some((c) => c.label.includes("visa"))).toBe(true);
   });
 });
+
+describe("isSinglePassengerKey", () => {
+  it("keeps one-passenger prices and drops group totals", async () => {
+    const { isSinglePassengerKey } = await import("../src/best.ts");
+    expect(isSinglePassengerKey("google|BGY>MUX|2026-12-15..2026-12-15|ret:2026-12-30..2026-12-30|s1|economy|1.0.0|GBP")).toBe(true);
+    expect(isSinglePassengerKey("google|BGY>MUX|2026-12-15..2026-12-15|ret:2026-12-30..2026-12-30|s1|economy|7.0.0|GBP")).toBe(false);
+    expect(isSinglePassengerKey("google|MAN>BGY|2026-12-14..2026-12-14|s0|economy|1.1.0|GBP")).toBe(false);
+    expect(isSinglePassengerKey("google|MAN>BGY|2026-12-14..2026-12-14|s0|economy|1.0.0|bags1|GBP")).toBe(true);
+    expect(isSinglePassengerKey("a")).toBe(true);
+  });
+});
