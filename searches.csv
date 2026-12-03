@@ -72,3 +72,4 @@ g7-bgy,yes,group7,search,BGY,MUX,2026-12-15,2026-12-30..2026-12-31,1,,,,,yes,0,7
 g7-out,yes,group7,search,MAN LPL LBA,BGY MXP LIN,2026-12-14..2026-12-15,oneway,0,,,,,no,0,7,,no,7 people: north of England to the Milan airports 14-15 Dec
 g7-back,yes,group7,search,BGY MXP LIN,MAN LPL LBA,2026-12-31..2027-01-01,oneway,0,,,,,no,0,7,,no,7 people: Milan airports home 31 Dec or 1 Jan
 g7-trn,yes,group7,search,TRN,MAN LPL LBA,2026-12-31..2027-01-01,oneway,0,,,,,no,0,7,,no,7 people: Turin home 31 Dec or 1 Jan (Ryanair TRN-MAN 21:00 £39 for one on 24 Nov)
+bgy-jan,yes,adhoc,search,BGY,MUX,2026-12-15,2027-01-08..2027-01-15,1,,,,,yes,0,1,,no,Bergamo 15 Dec to Multan with a return in the week from 8 Jan (user asked 3 Dec)
